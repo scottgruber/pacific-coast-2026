@@ -1,7 +1,7 @@
 <!-- GENERATED FILE — edit templates/day.html.jinja + data/day-N.json, then rerun scripts/generate_pages.py -->
 {% from "_nav.html.jinja" import render_nav %}
 {% from "_units.html.jinja" import unit %}
-{% from "_icons.html.jinja" import icon_map, icon_external, icon_conditions, icon_star, icon_bed, icon_wind %}
+{% from "_icons.html.jinja" import icon_map, icon_external %}
 <!doctype html>
 <html lang="en">
 
@@ -18,10 +18,8 @@
       if (localStorage.getItem("pcgf-units") === "metric") document.documentElement.classList.add("metric");
     } catch (e) {}
   </script>
-  {% if not pending %}
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  {% endif %}
 </head>
 
 <body>
@@ -49,12 +47,6 @@
         <span class="town-name">{{ towns.end }}</span>
       </h2>
     </div>
-
-    {% if pending %}
-    <div class="pending-notice">
-      <p><strong>Route not mapped yet.</strong> Day {{ day }} runs {{ towns.start }} to {{ towns.end }} — the GPX track is still being planned. Check back once it's ready, or see the <a href="compare.html">reference route</a> for a rough idea of the corridor.</p>
-    </div>
-    {% else %}
 
     <div class="stat-row">
       <dl class="stat-item">
@@ -105,81 +97,11 @@
           {% endif %}
         </div>
 
-        {#- Kept, but as links rather than buttons and on their own line: they do
-            not open this route, and next to the download they used to look as
-            though they did. -#}
-        <p class="route-elsewhere">
-          <a href="https://www.google.com/maps/dir/?api=1&amp;origin={{ towns.start|urlencode }},CA&amp;destination={{ towns.end|urlencode }},CA&amp;travelmode=bicycling"
-             target="_blank" rel="noopener">Google Maps</a>
-          <a href="https://maps.apple.com/?saddr={{ towns.start|urlencode }},CA&amp;daddr={{ towns.end|urlencode }},CA&amp;dirflg=b"
-             target="_blank" rel="noopener">Apple Maps</a>
-          <span class="route-elsewhere__note">
-            Neither opens this route &mdash; they take only a start and an end over a
-            link, so each draws its own way between {{ towns.start }} and {{ towns.end }}.
-            Use them for the lie of the land; the GPX and Ride with GPS have the line
-            we ride.
-          </span>
-        </p>
-
-        {% if options %}
-        <div class="route-options">
-          <h2>Route options still being decided</h2>
-          <p class="route-options__note">Day {{ day }} has {{ options|length }} candidate tracks. Choose one to highlight it on the map and see its elevation profile — the day&rsquo;s stats above stay on the current pick either way.</p>
-          <ul class="route-options__list" role="list">
-            {% for o in options %}
-            <li class="route-option{% if o.primary %} route-option--primary{% endif %}" data-route-option="{{ o.index }}">
-              <div class="route-option__head">
-                <input type="radio" name="day-{{ day }}-route" id="route-opt-{{ day }}-{{ o.index }}"
-                  value="{{ o.index }}" data-route-toggle {% if o.primary %}checked{% endif %}>
-                <label class="route-option__label" for="route-opt-{{ day }}-{{ o.index }}">{{ o.label }}</label>
-                {% if o.primary %}<span class="route-option__badge">Current pick</span>{% endif %}
-              </div>
-              <p class="route-option__stats">
-                {{ unit(o.distance_mi, 'mi', o.distance_km, 'km') }} &middot;
-                {{ unit(o.gain_ft, 'ft', o.gain_m, 'm') }} climbing
-              </p>
-              {% if o.note %}<p class="route-option__note">{{ o.note }}</p>{% endif %}
-              <a class="btn btn--sm" href="gpx/{{ o.gpx }}" download>
-                {{ icon_map() }}
-                <span>Download GPX &mdash; {{ o.label }}</span>
-              </a>
-            </li>
-            {% endfor %}
-          </ul>
-        </div>
-        {% endif %}
       </figure>
-      <aside class="route-aside" aria-label="Route notes">
-        {% if lodging %}
-        <section class="lodging" aria-labelledby="lodging-heading">
-          <h2 id="lodging-heading">{{ icon_bed() }} Tonight &mdash; {{ lodging.town }}</h2>
-          <p class="lodging__name">
-            <a href="{{ lodging.google }}" target="_blank" rel="noopener">{{ lodging.name }}</a>
-            <a class="lodging__apple" href="{{ lodging.apple }}"
-               target="_blank" rel="noopener" aria-label="{{ lodging.name }} in Apple Maps">&#8599;</a>
-          </p>
-          <p class="lodging__address">{{ lodging.address }}</p>
-          {#- Most days were drawn to the hotel door, so silence means "at the
-              finish". Only a gap worth riding gets a number. -#}
-          {% if lodging.gap_mi %}
-          <p class="lodging__gap">{{ unit(lodging.gap_mi, 'mi', lodging.gap_km, 'km') }} past where the route stops.</p>
-          {% endif %}
-        </section>
-        {% endif %}
+      <aside class="route-aside" aria-label="Elevation and climbs">
         <figure class="elevation-card">
           <h2>Elevation profile</h2>
-          {% if options %}
-          {% for o in options %}
-          <div class="elevation-card__chart" data-elevation-for="{{ o.index }}" {% if not o.primary %}hidden{% endif %}>
-            {{ o.svg|safe }}
-            {% if not o.primary %}
-            <p class="elevation-card__preview">Previewing <strong>{{ o.label }}</strong> &mdash; {{ unit(o.distance_mi, 'mi', o.distance_km, 'km') }}, {{ unit(o.gain_ft, 'ft', o.gain_m, 'm') }} climbing. The figures below are the current pick&rsquo;s.</p>
-            {% endif %}
-          </div>
-          {% endfor %}
-          {% else %}
           {{ elevation_svg|safe }}
-          {% endif %}
           <figcaption class="elevation-card__summary">
             <span>Climbed <strong>{{ unit(elevation.gain_ft, 'ft', elevation.gain_m, 'm') }}</strong></span>
             <span>Descended <strong>{{ unit(elevation.loss_ft, 'ft', elevation.loss_m, 'm') }}</strong></span>
@@ -201,100 +123,18 @@
         </div>
         {% endif %}
 
-        {# The shade card used to print a canopy and a terrain percentage here.
-           Both were dropped: terrain read 0% on all eight days, and the canopy
-           figure counted natural=scrub - chaparral a metre or two tall - as
-           tree cover, which put Day 3 at 8% when only one sample in fifty-nine
-           was actual woodland. The warning survives because it is the part
-           that held up: no error found would turn a bare day into a shaded
-           one. See the colophon's Shade section. #}
-        {% if shade and shade.pct_canopy <= 10 %}
-        <p class="exposure-warn">
-          <strong>Effectively an unshaded day.</strong> Little or no mapped tree
-          cover along the road, and at 3&nbsp;pm the sun is too high for a ridge to
-          block it. Start early and carry more water than the distance suggests.
-        </p>
-        {% endif %}
-
-        {# Live values replace each slot's fallback link once its fetch
-           succeeds; a failed request leaves the working link in place. #}
-        <div class="conditions-card" data-conditions data-lat="{{ end_lat }}" data-lon="{{ end_lon }}">
-          <h2>{{ icon_conditions() }} Conditions</h2>
-          <p class="conditions-card__note">Near {{ towns.end }}, where the day ends.</p>
-
-          <div class="conditions-block">
-            <h3 class="conditions-block__title">Air quality</h3>
-            <div data-conditions-aqi>
-              <ul class="conditions-list" role="list">
-                <li><a href="https://fire.airnow.gov/#10/{{ end_lat }}/{{ end_lon }}" target="_blank" rel="noopener">AirNow smoke map {{ icon_external() }}</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="conditions-block">
-            <h3 class="conditions-block__title">Weather</h3>
-            <div data-conditions-weather>
-              <ul class="conditions-list" role="list">
-                <li><a href="https://forecast.weather.gov/MapClick.php?lat={{ end_lat }}&amp;lon={{ end_lon }}" target="_blank" rel="noopener">NWS forecast {{ icon_external() }}</a></li>
-              </ul>
-            </div>
-            {% if wind %}
-            {# Climatology, under the live reading rather than above it: the
-               observation is what is true now, this is only what to expect.
-               Outside data-conditions-weather so the NWS fetch cannot wipe it. #}
-            <p class="wx-prevailing wx-prevailing--{{ wind.relation }}">
-              <span class="wx-prevailing__lede">{{ icon_wind() }} Usually a
-                {{ wind.relation }}</span>
-              <span class="wx-prevailing__detail">You ride
-                {{ wind.travel_compass }}; September wind runs from the
-                {{ wind.from_compass }} at {{ wind.speed_mph }}&nbsp;mph,
-                {% if wind.consistency >= 0.6 %}steady
-                {{ (wind.consistency * 100)|round|int }}% of the time.
-                {% else %}but variable — only
-                {{ (wind.consistency * 100)|round|int }}% one way.{% endif %}</span>
-              <span class="wx-prevailing__source">{{ wind.years[0] }}&ndash;{{ wind.years[1] }}
-                mean, {{ wind.hours_local[0] }}:00&ndash;{{ wind.hours_local[1] }}:00.
-                Not a forecast.</span>
-            </p>
-            {% endif %}
-          </div>
-
-          <ul class="conditions-list conditions-list--more" role="list">
-            <li><a href="https://www.windy.com/{{ end_lat }}/{{ end_lon }}?{{ end_lat }},{{ end_lon }},10" target="_blank" rel="noopener">Wind map {{ icon_external() }}</a></li>
-            <li><a href="https://fire.airnow.gov/#10/{{ end_lat }}/{{ end_lon }}" target="_blank" rel="noopener">Smoke map {{ icon_external() }}</a></li>
-            <li><a href="https://www.fire.ca.gov/incidents" target="_blank" rel="noopener">CAL FIRE incidents {{ icon_external() }}</a></li>
-          </ul>
-        </div>
       </aside>
     </div>
 
-    {% endif %}
-
     {% if notes or towns_through %}
     <section class="brief" aria-labelledby="brief-heading">
-      <h2 id="brief-heading">The day at a glance</h2>
+      <h2 id="brief-heading">About the day</h2>
+      {% if notes and notes.recap %}
+      <p class="brief__region">{{ notes.recap }}</p>
+      {% endif %}
       {% if notes and notes.region %}
       <p class="brief__region">{{ notes.region }}</p>
       {% endif %}
-
-      <div class="brief__cols">
-        {% if notes and notes.highlights %}
-        <div class="brief-card brief-card--good">
-          <h3>Worth looking up for</h3>
-          <ul role="list">
-            {% for h in notes.highlights %}<li>{{ h }}</li>{% endfor %}
-          </ul>
-        </div>
-        {% endif %}
-        {% if notes and notes.watch %}
-        <div class="brief-card brief-card--watch">
-          <h3>What to watch for</h3>
-          <ul role="list">
-            {% for w in notes.watch %}<li>{{ w }}</li>{% endfor %}
-          </ul>
-        </div>
-        {% endif %}
-      </div>
 
       {% if towns_through %}
       <div class="towns">
@@ -310,83 +150,6 @@
         </ol>
       </div>
       {% endif %}
-    </section>
-    {% endif %}
-
-    {% if services %}
-    <section class="stops" aria-labelledby="stops-heading">
-      <h2 id="stops-heading">Stops along the way</h2>
-      <p class="stops__note">
-        Mapped in OpenStreetMap and carried in the GPX as waypoints, so they show on a
-        head unit too. Distances are miles from the start. Tap a name for Google Maps,
-        or the arrow for Apple Maps. Not verified on the ground &mdash; opening hours
-        and whether a tap actually runs are anyone&rsquo;s guess.
-        <strong>Water and restrooms are not listed here</strong>, because they are long
-        lists you find on the road rather than plan around &mdash; but they are in the
-        GPX, so a head unit still shows them. A
-        {{ icon_star() }}<span class="visually-hidden">star</span> marks a stop somebody
-        picked by hand and vouched for, rather than one the OpenStreetMap query happened
-        to return. Everything else here is within a quarter mile of the line; the few
-        that are further say how far.
-      </p>
-      <div class="stops__groups">
-        {% for g in services %}
-        <div class="stop-group stop-group--{{ g.key }}">
-          <h3>{{ g.label }} <span class="stop-group__count">{{ g.stops|length }}</span></h3>
-          <ul role="list">
-            {% for s in g.stops %}
-            <li>
-              <span class="stop__mile">{{ '%.1f'|format(s.mile) }}</span>
-              {#- Name and star share one grid cell: the row's three columns are
-                  mile / name / Apple arrow, and a fourth child would push the
-                  arrow out of place on every row that has no star. -#}
-              <span class="stop__label">
-                <a class="stop__name" href="{{ s.google }}"
-                   target="_blank" rel="noopener">{{ s.label }}</a>
-                {%- if s.hand_picked %}
-                <span class="stop__star">{{ icon_star() }}<span class="visually-hidden">Hand-picked</span></span>
-                {%- endif %}
-                {%- if s.detour_mi %}
-                <span class="stop__detour">{{ s.detour_mi }} mi off route</span>
-                {%- endif %}
-              </span>
-              <a class="stop__apple" href="{{ s.apple }}"
-                 target="_blank" rel="noopener" aria-label="{{ s.label }} in Apple Maps">&#8599;</a>
-            </li>
-            {% endfor %}
-          </ul>
-        </div>
-        {% endfor %}
-      </div>
-    </section>
-    {% endif %}
-
-    {% if dining %}
-    <section class="dining" aria-labelledby="dining-heading">
-      <h2 id="dining-heading">Restaurants in {{ towns.end }}</h2>
-      <p class="dining__note">
-        Places to eat at the end of the day, gathered by hand rather than from
-        OpenStreetMap, so these are not the same as the stops above and are not in the
-        GPX. Most are a short walk from the hotel; where one is not, the address says so.
-        Nobody has eaten at them. Opening hours are deliberately not listed &mdash; they
-        change, and a stale hour on a page is worse than none &mdash; so tap through
-        before you set out. A name with no link had none to hand.
-      </p>
-      <ul class="dining__list" role="list">
-        {% for r in dining %}
-        <li>
-          {%- if r.url %}
-          <a class="dining__name" href="{{ r.url }}" target="_blank" rel="noopener">{{ r.name }}</a>
-          {%- else %}
-          <span class="dining__name">{{ r.name }}</span>
-          {%- endif %}
-          <span class="dining__address">{{ r.address }}</span>
-          {%- if r.note %}
-          <span class="dining__detail">{{ r.note }}</span>
-          {%- endif %}
-        </li>
-        {% endfor %}
-      </ul>
     </section>
     {% endif %}
 
@@ -417,21 +180,15 @@
 
   </main>
 
-  {% if not pending %}
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script>
     window.__route = {{ route_json|safe }};
     window.__towns = {{ towns_json|safe }};
-    window.__waypoints = {{ waypoints_json|safe }};
-    window.__options = {{ options_json|safe }};
-    window.__lodging = {{ lodging_json|safe }};
   </script>
   <script src="{{ asset('js/config.js') }}"></script>
   <script src="{{ asset('js/basemap.js') }}"></script>
   <script src="{{ asset('js/map.js') }}"></script>
-  <script src="{{ asset('js/conditions.js') }}"></script>
-  {% endif %}
   <script src="{{ asset('js/units.js') }}"></script>
 </body>
 

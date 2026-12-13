@@ -438,27 +438,8 @@ def main():
     (BUILD_DIR / "index.html").write_text(html)
     print("wrote index.html")
 
-    # Compare page ----------------------------------------------------------
-    planned = {
-        "distance_mi": overview["distance_mi"],
-        "distance_km": mi_to_km(overview["distance_mi"]),
-    }
-    reference_ctx = {
-        "name": reference["name"],
-        "distance_mi": reference["stats"]["distance_mi"],
-        "distance_km": mi_to_km(reference["stats"]["distance_mi"]),
-    }
-
-    compare_template = env.get_template("compare.html.jinja")
-    ctx = {
-        "planned": planned,
-        "reference": reference_ctx,
-        "planned_days_json": json.dumps(map_days),
-        "reference_route_json": json.dumps(reference["route"]),
-    }
-    html = compare_template.render(**ctx)
-    (BUILD_DIR / "compare.html").write_text(html)
-    print("wrote compare.html")
+    # The retired compare page must not linger in build/ and get deployed.
+    (BUILD_DIR / "compare.html").unlink(missing_ok=True)
 
     # Colophon ------------------------------------------------------------
     # No data of its own — it documents where everything else comes from.

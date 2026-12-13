@@ -8,3 +8,6 @@ build/
 
 # Derived terrain cache for build_shade.py — regenerable, not worth history.
 data/.elevation-cache.json
+
+# Photo selection sheets - regenerable, and full of unpublished photos.
+contact-sheets/

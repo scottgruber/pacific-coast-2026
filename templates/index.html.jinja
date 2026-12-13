@@ -9,7 +9,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pacific Coast Bike Tour — Los Altos to Los Angeles</title>
   <link rel="stylesheet" href="{{ asset('css/main.css') }}">
-  <meta name="description" content="An {{ total_days }}-day, {{ stats.distance_mi }}+ mile bike tour down the California coast from Los Altos to Los Angeles, {{ trip_dates }}.">
+  <meta name="description" content="An {{ total_days }}-day, {{ stats.distance_mi }}+ mile bike tour we rode down the California coast from Los Altos to Los Angeles, {{ trip_dates }}.">
 
   <meta name="theme-color" content="#F2EFE9">
   <script>
@@ -51,7 +51,7 @@
 
     <div class="stat-row overview-stats">
       <dl class="stat-item">
-        <dt class="stat-label">Distance mapped</dt>
+        <dt class="stat-label">Distance</dt>
         <dd class="stat-value">{{ unit(stats.distance_mi, 'mi', stats.distance_km, 'km') }}</dd>
       </dl>
       <dl class="stat-item">
@@ -100,14 +100,13 @@
       </a>
       {% endfor %}
     </div>
-    <p>Eight of us are riding California's Pacific Coast this September, traveling from Los Altos to Los Angeles over eight days, September 5 to 12, 2026. Following one of the most scenic cycling routes in North America, we'll climb coastal headlands, descend into seaside towns, and cover the route one day at a time.</p>
+    <p>Eight of us rode California's Pacific Coast from Los Altos to Los Angeles over eight days, {{ trip_dates }}. We crossed the Santa Cruz Mountains, followed the Salinas Valley inland, and came back to the coast for the run down to Santa Monica.</p>
 
-    <p>The tour is hotel-based, allowing us to travel light. A minimally supported SAG vehicle, driven by two of our spouses, transports our luggage between overnight stops while carrying ride essentials such as snacks, water, and morale boosts.</p>
+    <p>The tour was hotel-based, so we could travel light. A SAG vehicle driven by two of our spouses carried our luggage between overnight stops, along with snacks, water and morale boosts.</p>
 
-    <p>This site documents the journey, including the route, daily stages, elevation profiles leading up to our departure. Ride photos to come soon.</p>
+    <p>The route was loosely inspired by Adventure Cycling's Pacific Coast route. Ride photos to come.</p>
 
-    <p>A self-supported bike tour down the California coast, loosely inspired by Adventure Cycling's Pacific Coast route &mdash; see how our planned days line up against it on the <a href="compare.html">route comparison page</a>.</p>
-    <h2 class="section-heading">Who's riding</h2>
+    <h2 class="section-heading">Who rode</h2>
     <div class="roster">
       <div class="roster-group">
         <h3 class="roster-group__label">Riders</h3>
